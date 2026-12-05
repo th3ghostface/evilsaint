@@ -1,3 +1,0 @@
-pip install bleak --break-system-packages
-
-pip install tabulate --break-system-packages

@@ -1,0 +1,138 @@
+import time
+import asyncio
+import subprocess
+from tabulate import tabulate
+from bleak import BleakScanner
+import subprocess
+import re
+
+
+
+usuarioSeleccionado = []
+
+#Seccion de Ataque por Bluetooth
+def bloodthAttackMenu(atacanteSeleccionado):
+            respValida = False
+            tabla = []
+            delay(0.5)
+            while respValida != True:
+                if usuarioSeleccionado == []:
+                    print(fr"[No hay ningun objetivo seleccionado.]")
+                else:
+                    print(f"{usuarioSeleccionado[0]}")
+                delay(1)
+                print(fr"""
+
+OPCIONES:
+
+[1] Scan Devices
+[2] Deauth Attack
+[3] BlueSpoofing
+[4] Massive Apple Attack
+[5] Exit
+
+""")
+                respuestaBloodth = input("[?] Usuario: ")
+                if int(respuestaBloodth) == 1:
+                    segundosAnalisis = input("[?] Indica el tiempo del analisis BT: ")
+                    respValida = False
+                    if int(segundosAnalisis) >= 1:
+                         asyncio.run(escaneandoBluetooth(tabla,int(segundosAnalisis),atacanteSeleccionado)) 
+                    else:
+                         print("[X] ¿Sabes como funciona el tiempo?... (NO SE PUEDEN PONER NUMEROS NEGATIVOS)")
+                elif int(respuestaBloodth) == 2:
+                     pro
+                
+                elif int(respuestaBloodth) == 5:
+                    print("OK")
+                    respValida=True
+                else:
+                    print("[X] Respuesta no valida.")
+
+
+#Funcionalidad de escaneo de bluetooth
+async def escaneandoBluetooth(tabla, timeOut, selected):
+    delay(2)
+    print("[*] Escaneando BT... ")
+    adaptador = seleccionarAdaptador()
+
+    if adaptador is None:
+        return
+
+    print(f"[+] Adaptador seleccionado: {adaptador}")
+    
+    identificador = 0
+    devices = await BleakScanner.discover(
+        timeout=timeOut,
+        return_adv=True,
+        bluez={"adapter": adaptador}
+    )
+    
+    for address, (d,adv) in devices.items():
+        identificador = identificador +1
+        nombre = adv.local_name 
+        if nombre is not None:
+            tabla.append([
+                identificador,
+                nombre,
+                address,
+                adv.rssi
+            ])
+    print(f"[+] Se han encontrado {len(tabla)} objetivos.")
+    print(tabulate(
+        tabla,
+        headers=["ID","NOMBRE", "DIRECCION", "RSSI (dBm)"],
+        tablefmt="grid"
+    ))
+
+    selected = input("[?]- Selecciona un objetivo: ")
+
+    for objetivos in tabla:
+        if objetivos[0] == int(selected):
+            usuarioSeleccionado.append([objetivos[1],objetivos[2]])
+            break
+    subprocess.run("clear")
+    
+
+
+
+
+def seleccionarAdaptador():
+    resultado = subprocess.run(
+        ["hciconfig", "-a"],
+        capture_output=True,
+        text=True
+    )
+
+    adaptadores = re.findall(
+        r"^(hci\d+):",
+        resultado.stdout,
+        re.MULTILINE
+    )
+
+    if not adaptadores:
+        print("[-] No se encontraron adaptadores Bluetooth.")
+        return None
+
+    tabla = [
+        [i, adaptador]
+        for i, adaptador in enumerate(adaptadores, start=1)
+    ]
+
+    print(tabulate(
+        tabla,
+        headers=["ID", "ADAPTADOR"],
+        tablefmt="grid"
+    ))
+
+    while True:
+        selected = input("[?] Selecciona un adaptador: ")
+
+        if selected.isdigit():
+            indice = int(selected) - 1
+
+            if 0 <= indice < len(adaptadores):
+                return adaptadores[indice]
+
+        print("[-] Selección incorrecta.")
+
