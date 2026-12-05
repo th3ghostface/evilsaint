@@ -1,28 +1,10 @@
-# Entornos virtuales
+# Entorno virtual
 .venv/
-venv/
-env/
 
-# Archivos temporales de Python
+# Caché de Python
 __pycache__/
 *.pyc
 *.pyo
 
-# Variables de entorno y credenciales
+# Variables de entorno
 .env
-.env.*
-
-# Archivos de registro
-*.log
-
-# Capturas de red
-*.pcap
-*.pcapng
-*.cap
-
-# Editores
-.vscode/
-.idea/
-
-# Archivos temporales
-*.tmp
